@@ -18,7 +18,10 @@ const formSuccess = document.querySelector("#formSuccess");
 
 // 2. 상태 변수 및 다크 모드 (localStorage 연동)
 const STORAGE_KEY = "portfolio_theme";
-let currentTheme = localStorage.getItem(STORAGE_KEY) || "light";
+const savedTheme = localStorage.getItem(STORAGE_KEY);
+const systemPrefersDark =
+  window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+let currentTheme = savedTheme || (systemPrefersDark ? "dark" : "light");
 
 const applyTheme = (theme) => {
   if (theme === "dark") {
@@ -142,7 +145,9 @@ nameInput.addEventListener("input", validateName);
 emailInput.addEventListener("input", validateEmail);
 messageInput.addEventListener("input", validateMessage);
 
-contactForm.addEventListener("submit", (event) => {
+const FORMSPREE_ENDPOINT = "https://formspree.io/f/xeakgwpv";
+
+contactForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   formSuccess.textContent = "";
 
@@ -150,16 +155,50 @@ contactForm.addEventListener("submit", (event) => {
   const isEmailOk = validateEmail();
   const isMessageOk = validateMessage();
 
-  if (isNameOk && isEmailOk && isMessageOk) {
-    formSuccess.textContent = "문의가 정상적으로 접수되었습니다! 감사합니다.";
+  if (!(isNameOk && isEmailOk && isMessageOk)) {
+    return;
+  }
+
+  const submitBtn = contactForm.querySelector('button[type="submit"]');
+  submitBtn.disabled = true;
+  submitBtn.textContent = "전송 중...";
+
+  try {
+    const response = await fetch(FORMSPREE_ENDPOINT, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json"
+      },
+      body: JSON.stringify({
+        name: nameInput.value.trim(),
+        email: emailInput.value.trim(),
+        message: messageInput.value.trim()
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error(`전송 실패 (${response.status})`);
+    }
+
+    formSuccess.textContent = "문의가 정상적으로 전송되었습니다! 감사합니다.";
     contactForm.reset();
+  } catch (error) {
+    formSuccess.textContent = "전송 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.";
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = "보내기";
   }
 });
 
 // 7. GitHub API 연동 (로딩 / 성공 / 에러 / 빈 상태 UI)
-const GITHUB_USERNAME = "CroaRio"; // <-- 본인 GitHub 아이디로 변경하세요!
+const GITHUB_USERNAME = "CroaRio";
 const projectsStatus = document.querySelector("#projectsStatus");
 const projectsGrid = document.querySelector("#projectsGrid");
+const projectFilters = document.querySelector("#projectFilters");
+
+let allRepos = [];
+let selectedLanguage = "All";
 
 const renderProjectsStatus = (message, showRetry = false) => {
   projectsStatus.innerHTML = "";
@@ -179,17 +218,47 @@ const renderProjectsStatus = (message, showRetry = false) => {
   }
 };
 
-const renderProjects = (repos) => {
+const renderFilterButtons = (repos) => {
+  const languages = ["All"];
+  repos.forEach((repo) => {
+    if (repo.language && !languages.includes(repo.language)) {
+      languages.push(repo.language);
+    }
+  });
+
+  projectFilters.innerHTML = languages
+    .map((lang) => {
+      const activeClass = lang === selectedLanguage ? "active" : "";
+      return `<button type="button" class="filter-btn ${activeClass}" data-lang="${lang}">${lang}</button>`;
+    })
+    .join("");
+
+  const buttons = projectFilters.querySelectorAll(".filter-btn");
+  buttons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      selectedLanguage = btn.dataset.lang;
+      renderFilterButtons(allRepos);
+      renderFilteredProjects();
+    });
+  });
+};
+
+const renderFilteredProjects = () => {
+  const filtered =
+    selectedLanguage === "All"
+      ? allRepos
+      : allRepos.filter((repo) => repo.language === selectedLanguage);
+
   projectsGrid.innerHTML = "";
 
-  if (!Array.isArray(repos) || repos.length === 0) {
+  if (filtered.length === 0) {
     renderProjectsStatus("표시할 프로젝트가 없습니다");
     return;
   }
 
   projectsStatus.innerHTML = "";
 
-  const cardsHtml = repos
+  const cardsHtml = filtered
     .map((repo) => {
       const {
         name,
@@ -215,16 +284,12 @@ const renderProjects = (repos) => {
     .join("");
 
   projectsGrid.innerHTML = cardsHtml;
-
-  const cards = projectsGrid.querySelectorAll(".project-card");
-  cards.forEach((card) => {
-    card.classList.add("hover-ready");
-  });
 };
 
 const fetchGitHubRepos = async () => {
   projectsGrid.innerHTML = "";
-  renderProjectsStatus("로딩 중...", false, true);
+  projectFilters.innerHTML = "";
+  renderProjectsStatus("로딩 중...");
 
   try {
     const response = await fetch(
@@ -236,10 +301,59 @@ const fetchGitHubRepos = async () => {
     }
 
     const data = await response.json();
-    renderProjects(data);
+    if (!Array.isArray(data) || data.length === 0) {
+      renderProjectsStatus("표시할 프로젝트가 없습니다");
+      return;
+    }
+
+    allRepos = data;
+    selectedLanguage = "All";
+    renderFilterButtons(allRepos);
+    renderFilteredProjects();
   } catch (error) {
     renderProjectsStatus("프로젝트를 불러올 수 없습니다", true);
   }
 };
 
 fetchGitHubRepos();
+
+// 8. 보너스: Hero 타이핑 효과
+const typingTarget = document.querySelector("#typingText");
+const typingPhrases = [
+  "이 효과는 보너스 문제 2번 '타이핑 효과' 입니다.",
+  "오 신기해 간지난다!"
+];
+
+let phraseIndex = 0;
+let charIndex = 0;
+let isDeleting = false;
+
+const typeEffect = () => {
+  if (!typingTarget) return;
+
+  const currentPhrase = typingPhrases[phraseIndex];
+
+  if (!isDeleting) {
+    charIndex += 1;
+  } else {
+    charIndex -= 1;
+  }
+
+  const visibleText = currentPhrase.slice(0, charIndex);
+  typingTarget.innerHTML = `${visibleText}<span class="typing-cursor" aria-hidden="true">|</span>`;
+
+  let delay = isDeleting ? 45 : 85;
+
+  if (!isDeleting && charIndex === currentPhrase.length) {
+    delay = 1400;
+    isDeleting = true;
+  } else if (isDeleting && charIndex === 0) {
+    isDeleting = false;
+    phraseIndex = (phraseIndex + 1) % typingPhrases.length;
+    delay = 350;
+  }
+
+  setTimeout(typeEffect, delay);
+};
+
+typeEffect();

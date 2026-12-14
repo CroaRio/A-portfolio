@@ -29,3 +29,30 @@
 ![모바일 화면](images/모바일-화면-캡처.jpg)
 - **다크 모드 화면:** `images/다크모드-화면-캡처.png` 
 ![다크모드 화면](images/다크모드-화면-캡처.png)
+ 
+ 
+## 보너스 문제
+ 
+ #### 프로젝트 필터링
+ ![프로젝트 필터링](images/프로젝트-필터링.png)
+
+
+ #### 타이핑 효과
+ ![타이핑 효과](images/타이핑-효과.png)
+
+
+
+ #### 폼 실제 전송
+ ![폼 실제 전송](images/폼-실제-전송.png)
+
+
+
+ #### 시스템다크 모드 감지
+ ```
+ const STORAGE_KEY = "portfolio_theme";
+ const savedTheme = localStorage.getItem(STORAGE_KEY);
+ const systemPrefersDark =
+  window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+ let currentTheme = savedTheme || (systemPrefersDark ? "dark" : "light");
+ ```
+ **동작 방식:** 이미 다크/라이트 모드를 한 번 눌러 localStorage에 저장된 값이 있다면 그 값을 우선 쓰고, 처음 방문해서 저장된 값이 없을 때만 시스템의 다크 모드 여부를 반영합니다.

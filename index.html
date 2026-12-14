@@ -33,8 +33,10 @@
     <!-- 1. Hero -->
     <section id="hero" class="section hero reveal">
       <h1>안녕하세요, 저는 <span class="highlight">김려원</span>입니다.</h1>
-      <p>순수 HTML, CSS, JavaScript로 웹의 동작 원리와 상태 흐름을 익히고 있습니다.
-        그런데 쉽지가 않네요... 모르겠고 열심히는 하는 중입니다!
+      <p id="typingText" class="typing-text" aria-live="polite"></p>
+      <p>순수 HTML, CSS, JavaScript로 웹의 동작 원리와 상태 흐름을 익히고 있습니다. 
+        그런데 쉽지가 않네요... 
+        모르겠고 열심히는 하는 중입니다!
       </p>
       <div class="hero-actions">
         <a href="#projects" class="btn btn-primary">프로젝트 보기</a>
@@ -67,6 +69,7 @@
     <!-- 4. Projects (GitHub API 연동 영역) -->
     <section id="projects" class="section projects reveal">
       <h2>Projects</h2>
+      <div id="projectFilters" class="project-filters" role="group" aria-label="언어별 프로젝트 필터"></div>
       <div id="projectsStatus" class="projects-status" role="status" aria-live="polite"></div>
       <div id="projectsGrid" class="projects-grid"></div>
     </section>
