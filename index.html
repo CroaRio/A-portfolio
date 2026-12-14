@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>내 AI 활용 포트폴리오</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script defer src="js/main.js"></script>
+</head>
+<body>
+  <header class="site-header" id="header">
+    <nav class="navbar" aria-label="메인 네비게이션">
+      <a href="#hero" class="logo">MyPortfolio</a>
+
+      <button type="button" class="hamburger" id="hamburgerBtn" aria-label="메뉴 열기/닫기" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <ul class="nav-menu" id="navMenu">
+        <li><a href="#about">About</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+
+      <button type="button" class="theme-toggle" id="themeToggle">다크 모드</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- 1. Hero -->
+    <section id="hero" class="section hero reveal">
+      <h1>안녕하세요, 저는 <span class="highlight">김려원</span>입니다.</h1>
+      <p>순수 HTML, CSS, JavaScript로 웹의 동작 원리와 상태 흐름을 익히고 있습니다.
+        그런데 쉽지가 않네요... 모르겠고 열심히는 하는 중입니다!
+      </p>
+      <div class="hero-actions">
+        <a href="#projects" class="btn btn-primary">프로젝트 보기</a>
+        <a href="#contact" class="btn btn-secondary">연락하기</a>
+      </div>
+    </section>
+
+    <!-- 2. About -->
+    <section id="about" class="section about reveal">
+      <h2>About Me</h2>
+      <div class="about-content">
+        <img src="images/profile.png" alt="프로필 사진" class="profile-img" />
+        <p>열심히 노력하고 있습니다!</p>
+      </div>
+    </section>
+
+    <!-- 3. Skills -->
+    <section id="skills" class="section skills reveal">
+      <h2>Skills</h2>
+      <ul class="skills-list">
+        <li>HTML</li>
+        <li>CSS</li>
+        <li>JavaScript</li>
+        <li>Git &amp; GitHub Pages</li>
+        <li>Adobe</li>
+        <li>ClipStudio</li>
+      </ul>
+    </section>
+
+    <!-- 4. Projects (GitHub API 연동 영역) -->
+    <section id="projects" class="section projects reveal">
+      <h2>Projects</h2>
+      <div id="projectsStatus" class="projects-status" role="status" aria-live="polite"></div>
+      <div id="projectsGrid" class="projects-grid"></div>
+    </section>
+
+    <!-- 5. Contact -->
+    <section id="contact" class="section contact reveal">
+      <h2>Contact</h2>
+      <form id="contactForm" class="contact-form" novalidate>
+        <div class="form-group">
+          <label for="nameInput">이름</label>
+          <input type="text" id="nameInput" name="name" placeholder="이름을 입력하세요" />
+          <p class="error-msg" id="nameError"></p>
+        </div>
+
+        <div class="form-group">
+          <label for="emailInput">이메일</label>
+          <input type="email" id="emailInput" name="email" placeholder="example@email.com" />
+          <p class="error-msg" id="emailError"></p>
+        </div>
+
+        <div class="form-group">
+          <label for="messageInput">메시지</label>
+          <textarea id="messageInput" name="message" rows="4" placeholder="메시지를 입력하세요"></textarea>
+          <p class="error-msg" id="messageError"></p>
+        </div>
+
+        <button type="submit" class="btn btn-primary">보내기</button>
+        <p class="success-msg" id="formSuccess" role="status"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>&copy; 2026 MyPortfolio. All rights reserved.</p>
+    <div class="social-links">
+      <a href="https://github.com/CroaRio" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </div>
+  </footer>
+
+  <button type="button" class="scroll-top-btn" id="scrollTopBtn" aria-label="맨 위로 이동">↑</button>
+</body>
+</html>
